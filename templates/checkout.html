@@ -1,33 +1,62 @@
 {% extends "base.html" %}
+{% block layout %}page medium{% endblock %}
 {% block content %}
   {{ back('equipment', 'Equipment') }}
-  <h1>Check out equipment</h1>
-  <div class="panel fields">
-    <div class="object">
+  <div class="checkout-grid">
+    <aside class="card item-card">
+      <span class="tile xl">{{ category_icon(item.category) }}</span>
       <span class="tag">{{ item.asset_tag }}</span>
       <h2>{{ item.name }}</h2>
-      <span class="state {{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span>
-    </div>
-    {% if item.status=="Available" %}
-      <form method="post" class="fields">
-        {{ csrf() }}
-        <label>
-          Student borrower
-          <select name="borrower_id" required>
-            <option value="">Select a student</option>
-            {% for s in students %}
-              <option value="{{ s.id }}" {% if request.form.get('borrower_id')|int==s.id %}selected{% endif %}>{{ s.name }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label>
-          Due back (campus time, UTC+5)
-          <input type="datetime-local" name="due_at" required value="{{ due }}">
-        </label>
-        <button class="primary">Confirm checkout</button>
-      </form>
-    {% else %}
-      <p>Choose an available item to start a loan.</p>
-    {% endif %}
+      <p class="muted">{{ item.category }}</p>
+      <dl class="facts">
+        <div><dt>Status</dt><dd><span class="badge {{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span></dd></div>
+        <div><dt>Condition</dt><dd>{{ item.condition }}</dd></div>
+        {% if item.borrower %}
+          <div><dt>Borrower</dt><dd>{{ item.borrower }}</dd></div>
+          <div><dt>Due back</dt><dd>{{ item.due_at|moment }}</dd></div>
+        {% endif %}
+      </dl>
+    </aside>
+    <section class="card form-card">
+      <div class="form-head">
+        <span class="tile lg">{{ icon('out') }}</span>
+        <div>
+          <h1>Check out equipment</h1>
+          <p class="lede">Lend this item to an active student.</p>
+        </div>
+      </div>
+      {% if item.status=="Available" %}
+        <form method="post">
+          {{ csrf() }}
+          <div class="form-body">
+            <div class="field">
+              <label for="borrower_id">Student borrower</label>
+              <select id="borrower_id" name="borrower_id" required>
+                <option value="">Select a student</option>
+                {% for s in students %}
+                  <option value="{{ s.id }}" {% if request.form.get('borrower_id')|int==s.id %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="due_at">Due back</label>
+              <input id="due_at" type="datetime-local" name="due_at" required value="{{ due }}" aria-describedby="due-hint">
+              <p class="hint" id="due-hint">Campus time (UTC+5). The suggested time is two days from now.</p>
+            </div>
+          </div>
+          <div class="form-foot">
+            <a class="btn ghost" href="{{ url_for('equipment') }}">Cancel</a>
+            <button class="btn primary">Confirm checkout</button>
+          </div>
+        </form>
+      {% else %}
+        <div class="empty">
+          <span class="tile lg amber">{{ icon('alert') }}</span>
+          <strong>This item is {{ item.status|lower }}.</strong>
+          <span>Choose an available item to start a loan.</span>
+          <a class="btn" href="{{ url_for('equipment', status='Available') }}">Show available items</a>
+        </div>
+      {% endif %}
+    </section>
   </div>
 {% endblock %}

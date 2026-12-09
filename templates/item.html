@@ -1,34 +1,54 @@
 {% extends "base.html" %}
+{% block layout %}page narrow{% endblock %}
 {% block content %}
   {{ back('equipment', 'Equipment') }}
-  <h1>{{ title }}</h1>
-  <form method="post" class="panel fields">
+  {% set current = values.condition if values.condition in conditions else 'Serviceable' %}
+  <form method="post" class="card form-card">
     {{ csrf() }}
-    <label>
-      Asset tag
-      <input name="asset_tag" value="{{ values.get('asset_tag', '') if values is mapping else values.asset_tag }}" required maxlength="160">
-    </label>
-    <label>
-      Item name
-      <input name="name" value="{{ values.get('name', '') if values is mapping else values.name }}" required maxlength="160">
-    </label>
-    <label>
-      Category
-      <select name="category_id" required>
-        <option value="">Select a category</option>
-        {% for c in categories %}
-          <option value="{{ c.id }}" {% if values.category_id|default(0)|int==c.id %}selected{% endif %}>{{ c.name }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>
-      Condition
-      <select name="condition">
-        {% for c in conditions %}
-          <option {% if c==values.condition %}selected{% endif %}>{{ c }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <button class="primary">Save equipment</button>
+    <div class="form-head">
+      <span class="tile lg">{{ icon('tag') }}</span>
+      <div>
+        <h1>{{ title }}</h1>
+        <p class="lede">Each asset tag identifies one physical item.</p>
+      </div>
+    </div>
+    <div class="form-body">
+      <div class="grid-2">
+        <div class="field">
+          <label for="asset_tag">Asset tag</label>
+          <input id="asset_tag" class="mono" name="asset_tag" value="{{ values.get('asset_tag', '') if values is mapping else values.asset_tag }}" required maxlength="160" placeholder="CAM-06" aria-describedby="tag-hint">
+          <p class="hint" id="tag-hint">The unique code on the item's label.</p>
+        </div>
+        <div class="field">
+          <label for="category_id">Category</label>
+          <select id="category_id" name="category_id" required>
+            <option value="">Select a category</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if values.category_id|default(0)|int==c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="name">Item name</label>
+        <input id="name" name="name" value="{{ values.get('name', '') if values is mapping else values.name }}" required maxlength="160" placeholder="Mirrorless camera">
+      </div>
+      <fieldset class="field">
+        <legend>Condition</legend>
+        <div class="segmented">
+          {% for c in conditions %}
+            <label>
+              <input type="radio" name="condition" value="{{ c }}" {% if c==current %}checked{% endif %}>
+              <span class="dot {{ {'Serviceable': 'green', 'Maintenance': 'amber'}.get(c, 'gray') }}"></span>{{ c }}
+            </label>
+          {% endfor %}
+        </div>
+        <p class="hint">Maintenance and Retired items stay off the shelf and cannot be checked out.</p>
+      </fieldset>
+    </div>
+    <div class="form-foot">
+      <a class="btn ghost" href="{{ url_for('equipment') }}">Cancel</a>
+      <button class="btn primary">Save equipment</button>
+    </div>
   </form>
 {% endblock %}

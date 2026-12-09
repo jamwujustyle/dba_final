@@ -1,41 +1,66 @@
 {% extends "base.html" %}
+{% block layout %}page narrow{% endblock %}
 {% block content %}
   {{ back('people', 'People') }}
-  <h1>{{ title }}</h1>
-  <form class="panel fields" method="post">
+  {% set inactive = values.active is defined and values.active|int==0 %}
+  <form class="card form-card" method="post">
     {{ csrf() }}
-    <label>
-      Name
-      <input name="name" value="{{ values.name|default('') }}" required maxlength="160">
-    </label>
-    <label>
-      Institutional email
-      <input type="email" name="email" value="{{ values.email|default('') }}" required maxlength="160">
-    </label>
-    {% if editing %}
-      <p>Role · {{ original.role|title }}</p>
-    {% else %}
-      <label>
-        Role
-        <select name="role">
-          <option value="student">Student</option>
-          <option value="staff" {% if values.role=='staff' %}selected{% endif %}>Staff</option>
-        </select>
-      </label>
-    {% endif %}
-    {% if not editing or original.role=="staff" %}
-      <label>
-        {{ 'New password (leave blank to keep current)' if editing else 'Password for staff accounts only' }}
-        <input type="password" name="password" autocomplete="new-password">
-      </label>
-    {% endif %}
-    <label>
-      Status
-      <select name="active">
-        <option value="1">Active</option>
-        <option value="0" {% if values.active is defined and values.active|int==0 %}selected{% endif %}>Inactive</option>
-      </select>
-    </label>
-    <button class="primary">Save person</button>
+    <div class="form-head">
+      {% if editing %}
+        {{ avatar(original.name, 'xl') }}
+      {% else %}
+        <span class="tile lg">{{ icon('user-plus') }}</span>
+      {% endif %}
+      <div>
+        <h1>{{ title }}</h1>
+        <p class="lede">{{ 'Update contact details or account status.' if editing else 'Add a student who borrows equipment or a staff member who runs the desk.' }}</p>
+      </div>
+    </div>
+    <div class="form-body">
+      <div class="grid-2">
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" value="{{ values.name|default('') }}" required maxlength="160">
+        </div>
+        <div class="field">
+          <label for="email">Institutional email</label>
+          <input id="email" type="email" name="email" value="{{ values.email|default('') }}" required maxlength="160">
+        </div>
+      </div>
+      {% if editing %}
+        <div class="field">
+          <span class="label">Role</span>
+          <div class="static">{{ icon('user') }}{{ original.role|title }}</div>
+          <p class="hint">The role is fixed after registration.</p>
+        </div>
+      {% else %}
+        <fieldset class="field">
+          <legend>Role</legend>
+          <div class="segmented">
+            <label><input type="radio" name="role" value="student" {% if values.role!='staff' %}checked{% endif %}>Student</label>
+            <label><input type="radio" name="role" value="staff" {% if values.role=='staff' %}checked{% endif %}>Staff</label>
+          </div>
+        </fieldset>
+      {% endif %}
+      {% if not editing or original.role=="staff" %}
+        <div class="field staff-only">
+          <label for="password">{{ 'New password' if editing else 'Staff password' }}</label>
+          <input id="password" type="password" name="password" autocomplete="new-password" aria-describedby="password-hint">
+          <p class="hint" id="password-hint">{{ 'Leave blank to keep the current password. A new one needs at least eight characters.' if editing else 'At least eight characters. Students do not need a password.' }}</p>
+        </div>
+      {% endif %}
+      <fieldset class="field">
+        <legend>Status</legend>
+        <div class="segmented">
+          <label><input type="radio" name="active" value="1" {% if not inactive %}checked{% endif %}><span class="dot green"></span>Active</label>
+          <label><input type="radio" name="active" value="0" {% if inactive %}checked{% endif %}><span class="dot gray"></span>Inactive</label>
+        </div>
+        <p class="hint">Inactive people stay in the loan history but cannot borrow or sign in.</p>
+      </fieldset>
+    </div>
+    <div class="form-foot">
+      <a class="btn ghost" href="{{ url_for('people') }}">Cancel</a>
+      <button class="btn primary">Save person</button>
+    </div>
   </form>
 {% endblock %}

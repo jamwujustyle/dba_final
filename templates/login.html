@@ -1,18 +1,41 @@
 {% extends "base.html" %}
+{% block layout %}auth{% endblock %}
+{% block notices %}{% endblock %}
 {% block content %}
-  <div class="entry">
-    <h1>Staff sign-in</h1>
-    <form class="panel fields" method="post">
-      {{ csrf() }}
-      <label>
-        Staff email
-        <input type="email" name="email" required autocomplete="username" value="{{ request.form.get('email', 'desk@campus.example') }}">
-      </label>
-      <label>
-        Password
-        <input type="password" name="password" required autocomplete="current-password" autofocus>
-      </label>
-      <button class="primary">Sign in</button>
-    </form>
-  </div>
+  <section class="hero">
+    <div class="brand">
+      <span class="logo">{{ icon('equipment') }}</span>
+      <span class="brand-text"><strong>Campus Desk</strong><small>Equipment loans</small></span>
+    </div>
+    <div>
+      <p class="hero-title">Lend it, track it, get it back.</p>
+      <p class="hero-copy">Cameras, laptops, audio kits and projectors. Every item tagged, every loan on record.</p>
+      <ul class="hero-points">
+        <li><span class="tile">{{ icon('tag') }}</span>One asset tag for every physical item</li>
+        <li><span class="tile">{{ icon('calendar') }}</span>Due dates in campus time</li>
+        <li><span class="tile">{{ icon('history') }}</span>A full borrowing history for every student</li>
+      </ul>
+    </div>
+    <p class="hero-foot">Database Applications · Final project</p>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h1>Staff sign-in</h1>
+      <p class="lede">Welcome back. Sign in to open the desk.</p>
+      {{ notices() }}
+      <form method="post">
+        {{ csrf() }}
+        <div class="field">
+          <label for="email">Staff email</label>
+          <input id="email" type="email" name="email" required autocomplete="username" value="{{ request.form.get('email', 'desk@campus.example') }}">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" required autocomplete="current-password" autofocus>
+        </div>
+        <button class="btn primary lg block">Sign in</button>
+      </form>
+      <p class="auth-note">Staff accounts only. Ask the desk lead if your account is inactive.</p>
+    </div>
+  </section>
 {% endblock %}

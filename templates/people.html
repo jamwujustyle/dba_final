@@ -1,50 +1,72 @@
 {% extends "base.html" %}
 {% block content %}
-  <div class="heading">
-    <h1>People</h1>
-    <a class="primary" href="{{ url_for('edit_person') }}">Register person</a>
-  </div>
-  <form class="filters">
-    <label>
-      Find a person
-      <input type="search" name="q" value="{{ q }}" placeholder="Name or email">
-    </label>
-    <button>Search</button>
-  </form>
-  <div class="tablewrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Role</th>
-          <th>Status</th>
-          <th>Loans</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for u in users %}
+  <header class="page-head">
+    <div>
+      <h1>People</h1>
+      <p class="lede">Students who borrow equipment and staff who run the desk.</p>
+    </div>
+    <a class="btn primary" href="{{ url_for('edit_person') }}">{{ icon('user-plus') }}Register person</a>
+  </header>
+  <section class="card">
+    <form class="toolbar">
+      <label class="search">
+        <span class="sr-only">Find a person</span>
+        {{ icon('search') }}
+        <input type="search" name="q" value="{{ q }}" placeholder="Search by name or email">
+      </label>
+      <button class="btn">Search</button>
+      {% if q %}
+        <a class="btn ghost" href="{{ url_for('people') }}">Clear</a>
+      {% endif %}
+    </form>
+    <div class="tablewrap">
+      <table class="stack people">
+        <thead>
           <tr>
-            <td>
-              <a href="{{ url_for('edit_person',user_id=u.id) }}">{{ u.name }}</a>
-            </td>
-            <td>{{ u.email }}</td>
-            <td>{{ u.role|title }}</td>
-            <td>{{ 'Active' if u.active else 'Inactive' }}</td>
-            <td>
-              {% if u.role=="student" %}
-                <a href="{{ url_for('reports',borrower=u.id) }}#history">History</a>
-              {% else %}
-                —
-              {% endif %}
-            </td>
+            <th>Person</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="end">Loans</th>
           </tr>
-        {% else %}
-          <tr>
-            <td colspan="5">No matching people.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td class="c-name">
+                <div class="person">
+                  {{ avatar(u.name, 'lg') }}
+                  <div>
+                    <a href="{{ url_for('edit_person',user_id=u.id) }}" title="Edit {{ u.name }}">{{ u.name }}</a>
+                    <small>{{ u.email }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="c-role"><span class="chip">{{ u.role|title }}</span></td>
+              <td class="c-state">
+                <span class="badge {{ 'active' if u.active else 'inactive' }}">{{ 'Active' if u.active else 'Inactive' }}</span>
+              </td>
+              <td class="c-loans end{% if u.role!='student' %} blank{% endif %}">
+                {% if u.role=="student" %}
+                  <a class="btn sm" href="{{ url_for('reports',borrower=u.id) }}#history">{{ icon('history') }}History</a>
+                {% else %}
+                  <span class="none">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr class="empty-row">
+              <td colspan="4">
+                <div class="empty">
+                  <span class="tile lg">{{ icon('people') }}</span>
+                  <strong>No matching people.</strong>
+                  <a href="{{ url_for('people') }}">Show everyone</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="card-foot"><span>{{ users|length }} {{ 'person' if users|length==1 else 'people' }}</span><span>Click a name to edit it</span></p>
+  </section>
 {% endblock %}

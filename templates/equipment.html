@@ -1,99 +1,160 @@
 {% extends "base.html" %}
 {% block content %}
-  <div class="heading">
-    <h1>Equipment</h1>
-    <a class="primary" href="{{ url_for('edit_equipment') }}">Register equipment</a>
-  </div>
-  <div class="metrics">
-    {% for label,n in [('Total items',counts.values()|sum),('Available',counts.get('Available',0)),('On loan',counts.get('On loan',0)),('Maintenance / retired',counts.get('Maintenance',0)+counts.get('Retired',0))] %}
+  <header class="page-head">
+    <div>
+      <h1>Equipment</h1>
+      <p class="lede">Find a tagged item, lend it to a student and record its return.</p>
+    </div>
+    <a class="btn primary" href="{{ url_for('edit_equipment') }}">{{ icon('plus') }}Register equipment</a>
+  </header>
+
+  {% set on_loan = counts.get('On loan', 0) %}
+  <div class="stats">
+    <div class="card stat">
+      <span class="tile">{{ icon('equipment') }}</span>
       <div>
-        <span>{{ label }}</span>
-        <strong>{{ n }}</strong>
+        <p class="stat-label">Total items</p>
+        <p class="stat-value">{{ counts.values()|sum }}</p>
+        <p class="stat-note">Tagged in the inventory</p>
       </div>
-    {% endfor %}
-  </div>
-  <form class="filters">
-    <label>
-      Search equipment
-      <input type="search" name="q" value="{{ q }}" placeholder="Asset tag or item name">
-    </label>
-    <label>
-      Category
-      <select name="category">
-        <option value="0">All categories</option>
-        {% for c in categories %}
-          <option value="{{ c.id }}" {% if c.id==category %}selected{% endif %}>{{ c.name }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>
-      Status
-      <select name="status">
-        <option value="">All statuses</option>
-        {% for s in states %}
-          <option {% if s==status %}selected{% endif %}>{{ s }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <button>Filter</button>
-    {% if q or category or status %}
-      <a class="clear" href="{{ url_for('equipment') }}">Clear</a>
-    {% endif %}
-  </form>
-  <div class="tablewrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Asset tag</th>
-          <th>Item</th>
-          <th>Status</th>
-          <th>Borrower / due</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in rows %}
-          <tr>
-            <td>
-              <a class="tag" href="{{ url_for('edit_equipment',item_id=row.id) }}">{{ row.asset_tag }}</a>
-            </td>
-            <td>
-              {{ row.name }}
-              <small>{{ row.category }}</small>
-            </td>
-            <td>
-              <span class="state {{ row.status|replace(' ', '-')|lower }}">{{ row.status }}</span>
-              {% if row.status=="On loan" and row.condition!="Serviceable" %}
-                <small>{{ row.condition }}</small>
-              {% endif %}
-            </td>
-            <td>
-              {{ row.borrower or '—' }}
-              {% if row.due_at %}
-                <small>{{ row.due_at|moment }}</small>
-              {% endif %}
-            </td>
-            <td>
-              {% if row.status=="Available" %}
-                <a href="{{ url_for('checkout',item_id=row.id) }}">Check out</a>
-              {% elif row.loan_id %}
-                <form method="post" action="{{ url_for('record_return',loan_id=row.loan_id) }}">
-                  {{ csrf() }}
-                  <input type="hidden" name="tag" value="{{ row.asset_tag }}">
-                  <button class="link">Return item</button>
-                </form>
-              {% else %}
-                —
-              {% endif %}
-            </td>
-          </tr>
+    </div>
+    <div class="card stat">
+      <span class="tile green">{{ icon('check') }}</span>
+      <div>
+        <p class="stat-label">Available</p>
+        <p class="stat-value">{{ counts.get('Available', 0) }}</p>
+        <p class="stat-note">Ready to lend</p>
+      </div>
+    </div>
+    <div class="card stat">
+      <span class="tile blue">{{ icon('clock') }}</span>
+      <div>
+        <p class="stat-label">On loan</p>
+        <p class="stat-value">{{ on_loan }}</p>
+        {% if overdue_count %}
+          <p class="stat-note alert">{{ overdue_count }} overdue now</p>
         {% else %}
-          <tr>
-            <td colspan="5">No equipment matches these filters.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+          <p class="stat-note">None overdue</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card stat">
+      <span class="tile amber">{{ icon('archive') }}</span>
+      <div>
+        <p class="stat-label">Maintenance / retired</p>
+        <p class="stat-value">{{ counts.get('Maintenance', 0) + counts.get('Retired', 0) }}</p>
+        <p class="stat-note">Off the shelf</p>
+      </div>
+    </div>
   </div>
-  <p class="foot">{{ rows|length }} matching item{{ '' if rows|length==1 else 's' }} · Campus time (UTC+5)</p>
+
+  <section class="card">
+    <form class="toolbar">
+      <label class="search">
+        <span class="sr-only">Search equipment</span>
+        {{ icon('search') }}
+        <input type="search" name="q" value="{{ q }}" placeholder="Search by asset tag or item name">
+      </label>
+      <label class="select">
+        <span class="sr-only">Category</span>
+        <select name="category">
+          <option value="0">All categories</option>
+          {% for c in categories %}
+            <option value="{{ c.id }}" {% if c.id==category %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="select">
+        <span class="sr-only">Status</span>
+        <select name="status">
+          <option value="">All statuses</option>
+          {% for s in states %}
+            <option {% if s==status %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn">Filter</button>
+      {% if q or category or status %}
+        <a class="btn ghost" href="{{ url_for('equipment') }}">Clear</a>
+      {% endif %}
+    </form>
+    <div class="tablewrap">
+      <table class="stack inventory">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Asset tag</th>
+            <th>Status</th>
+            <th>Borrower</th>
+            <th>Due back</th>
+            <th class="end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            {% set late = row.due_at and (row.due_at|string) < now %}
+            <tr>
+              <td class="c-item">
+                <div class="item-cell">
+                  <span class="tile">{{ category_icon(row.category) }}</span>
+                  <div>
+                    <strong>{{ row.name }}</strong>
+                    <small>{{ row.category }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="c-tag">
+                <a class="tag" href="{{ url_for('edit_equipment',item_id=row.id) }}" title="Edit {{ row.asset_tag }}">{{ row.asset_tag }}</a>
+              </td>
+              <td class="c-state">
+                <span class="badge {{ row.status|replace(' ', '-')|lower }}">{{ row.status }}</span>
+                {% if row.status=="On loan" and row.condition!="Serviceable" %}
+                  <small>{{ row.condition }}</small>
+                {% endif %}
+              </td>
+              <td class="c-who{% if not row.borrower %} blank{% endif %}">
+                {% if row.borrower %}
+                  <div class="person">{{ avatar(row.borrower) }}<span>{{ row.borrower }}</span></div>
+                {% else %}
+                  <span class="none">—</span>
+                {% endif %}
+              </td>
+              <td class="c-due{% if not row.due_at %} blank{% endif %}">
+                {% if row.due_at %}
+                  <span class="due{% if late %} late{% endif %}">{{ row.due_at|moment }}</span>
+                  {% if late %}<small class="late-note">Overdue</small>{% endif %}
+                {% else %}
+                  <span class="none">—</span>
+                {% endif %}
+              </td>
+              <td class="c-act end{% if not (row.status=='Available' or row.loan_id) %} blank{% endif %}">
+                {% if row.status=="Available" %}
+                  <a class="btn sm soft" href="{{ url_for('checkout',item_id=row.id) }}">{{ icon('out') }}Check out</a>
+                {% elif row.loan_id %}
+                  <form method="post" action="{{ url_for('record_return',loan_id=row.loan_id) }}">
+                    {{ csrf() }}
+                    <input type="hidden" name="tag" value="{{ row.asset_tag }}">
+                    <button class="btn sm">{{ icon('return') }}Return item</button>
+                  </form>
+                {% else %}
+                  <span class="none">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr class="empty-row">
+              <td colspan="6">
+                <div class="empty">
+                  <span class="tile lg">{{ icon('search') }}</span>
+                  <strong>No equipment matches these filters.</strong>
+                  <a href="{{ url_for('equipment') }}">Show all equipment</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="card-foot"><span>{{ rows|length }} matching item{{ '' if rows|length==1 else 's' }}</span><span>Times in campus time (UTC+5)</span></p>
+  </section>
 {% endblock %}

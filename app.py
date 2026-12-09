@@ -104,12 +104,15 @@ def equipment():
     q = request.args.get("q", "").strip()
     category = request.args.get("category", type=int) or 0
     status = request.args.get("status", "")
+    now = campus_now()
     with transaction() as db:
         rows = lending.inventory(db, q, category, status)
         categories = db.all("SELECT * FROM categories ORDER BY name")
         counts = {r["status"]: r["n"] for r in db.all("SELECT status, COUNT(*) AS n FROM inventory GROUP BY status")}
+        overdue_count = len(lending.overdue(db, now))
     return render_template("equipment.html", title="Equipment", rows=rows, categories=categories,
-                           counts=counts, states=STATES, q=q, category=category, status=status)
+                           counts=counts, states=STATES, q=q, category=category, status=status,
+                           now=lending.stamp(now), overdue_count=overdue_count)
 
 
 @app.route("/equipment/new", methods=["GET", "POST"], defaults={"item_id": None})
