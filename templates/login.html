@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="entry">
+    <h1>Staff sign-in</h1>
+    <form class="panel fields" method="post">
+      {{ csrf() }}
+      <label>
+        Staff email
+        <input type="email" name="email" required autocomplete="username" value="{{ request.form.get('email', 'desk@campus.example') }}">
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" required autocomplete="current-password" autofocus>
+      </label>
+      <button class="primary">Sign in</button>
+    </form>
+  </div>
+{% endblock %}

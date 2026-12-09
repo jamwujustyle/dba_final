@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Loan reports</h1>
+  <section>
+    <h2>Overdue loans</h2>
+    <form class="filters">
+      <input name="borrower" type="hidden" value="{{ borrower }}">
+      <label>
+        Open loans due before (campus time, UTC+5)
+        <input type="datetime-local" name="cutoff" step="1" value="{{ cutoff }}" required>
+      </label>
+      <button>Apply cutoff</button>
+    </form>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>Borrower</th>
+            <th>Checked out</th>
+            <th>Due back</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in past_due %}
+            <tr>
+              <td>
+                <span class="tag">{{ l.asset_tag }}</span>
+                <small>{{ l.equipment_name }}</small>
+              </td>
+              <td>{{ l.borrower }}</td>
+              <td>{{ l.checked_out_at|moment }}</td>
+              <td>{{ l.due_at|moment }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4">No open loans are overdue at this cutoff.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section id="history">
+    <h2>Borrower history</h2>
+    <form class="filters" action="#history">
+      <input type="hidden" name="cutoff" value="{{ cutoff }}">
+      <label>
+        Student
+        <select name="borrower" required>
+          <option value="">Select a student</option>
+          {% for s in students %}
+            <option value="{{ s.id }}" {% if s.id==borrower %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button>Show history</button>
+    </form>
+    {% if borrower %}
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Issued by</th>
+              <th>Checked out</th>
+              <th>Due back</th>
+              <th>Returned</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in loans %}
+              <tr>
+                <td>
+                  <span class="tag">{{ l.asset_tag }}</span>
+                </td>
+                <td>{{ l.issuer }}</td>
+                <td>{{ l.checked_out_at|moment }}</td>
+                <td>{{ l.due_at|moment }}</td>
+                <td>{{ l.returned_at|moment if l.returned_at else 'Open' }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5">This student has no loan history.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+  <section>
+    <h2>Loans by equipment category</h2>
+    <div class="tablewrap narrow">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th class="number">All loans</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in counts %}
+            <tr>
+              <td>{{ c.name }}</td>
+              <td class="number">{{ c.loan_count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

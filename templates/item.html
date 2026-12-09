@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+  {{ back('equipment', 'Equipment') }}
+  <h1>{{ title }}</h1>
+  <form method="post" class="panel fields">
+    {{ csrf() }}
+    <label>
+      Asset tag
+      <input name="asset_tag" value="{{ values.get('asset_tag', '') if values is mapping else values.asset_tag }}" required maxlength="160">
+    </label>
+    <label>
+      Item name
+      <input name="name" value="{{ values.get('name', '') if values is mapping else values.name }}" required maxlength="160">
+    </label>
+    <label>
+      Category
+      <select name="category_id" required>
+        <option value="">Select a category</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if values.category_id|default(0)|int==c.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Condition
+      <select name="condition">
+        {% for c in conditions %}
+          <option {% if c==values.condition %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="primary">Save equipment</button>
+  </form>
+{% endblock %}

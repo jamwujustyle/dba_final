@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+  {{ back('equipment', 'Equipment') }}
+  <h1>Check out equipment</h1>
+  <div class="panel fields">
+    <div class="object">
+      <span class="tag">{{ item.asset_tag }}</span>
+      <h2>{{ item.name }}</h2>
+      <span class="state {{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span>
+    </div>
+    {% if item.status=="Available" %}
+      <form method="post" class="fields">
+        {{ csrf() }}
+        <label>
+          Student borrower
+          <select name="borrower_id" required>
+            <option value="">Select a student</option>
+            {% for s in students %}
+              <option value="{{ s.id }}" {% if request.form.get('borrower_id')|int==s.id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Due back (campus time, UTC+5)
+          <input type="datetime-local" name="due_at" required value="{{ due }}">
+        </label>
+        <button class="primary">Confirm checkout</button>
+      </form>
+    {% else %}
+      <p>Choose an available item to start a loan.</p>
+    {% endif %}
+  </div>
+{% endblock %}

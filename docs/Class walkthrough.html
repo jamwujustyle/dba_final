@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class walkthrough · Campus equipment desk</title><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#e9efea;color:#193f46;font:17px/1.5 "Segoe UI",Arial,sans-serif}main{max-width:850px;margin:32px auto;background:#fffdf7;padding:38px 46px;border:1px solid #c7d6cf;border-radius:8px}h1,h2,p{margin:0}h1{font:600 40px/1.14 Georgia,serif;letter-spacing:-.035em}h2{font:600 23px/1.22 Georgia,serif;margin:22px 0 6px}.subtitle,small{color:#486368}.subtitle{margin:8px 0 18px}.opening{border-left:4px solid #478374;background:#edf4ed;padding:13px 17px}ol{padding-left:1.3em;margin:6px 0}li+li{margin-top:7px}code{font-size:.91em;color:#174d5b}a{color:#185365}dl{margin:4px 0}dt{font-weight:bold;margin-top:10px}dd{margin-left:0}footer{margin-top:24px;font-size:15px}p+p{margin-top:6px}
+@media(max-width:650px){main{margin:0;padding:24px 20px}h1{font-size:32px}}
+@media print{@page{size:A4;margin:15mm}body{background:white;font-size:10.5pt}main{padding:0;margin:0;max-width:none;border:0}h1{font-size:27pt}h2{font-size:15pt;margin-top:12pt}.opening{padding:6pt 10pt}li+li,dt{margin-top:4pt}footer{display:none}}
+</style></head><body><main>
+<h1>Can Aliya borrow CAM-01?</h1><p class="subtitle">A three-minute class walkthrough for the campus equipment desk</p>
+<p class="opening">“Imagine two students ask for the same camera. The desk needs to know who has it right now. I’ll show you what happens when Aliya borrows it and brings it back.”</p>
+<h2>Before class</h2>
+<p>Extract the project. From the folder containing <code>app.py</code>, run <code>python3 app.py</code> (Windows: <code>py -3 app.py</code>). Open <a href="http://127.0.0.1:5055/">the local desk</a>. Sign in with <code>desk@campus.example</code> and the demo password <code>CameraDesk26</code>. Keep the browser and the slides ready.</p>
+<h2>Show one loan from start to finish</h2>
+<ol>
+<li><b>Find the camera.</b> In Equipment, enter <b>CAM-01</b> and click <b>Filter</b>. Point to <b>Available</b>. “This tag identifies one physical camera.”</li>
+<li><b>Lend it.</b> Click <b>Check out</b>, select <b>Aliya Karimova</b>, keep the suggested deadline and click <b>Confirm checkout</b>. Point to Aliya and <b>On loan</b>. “The database keeps one open loan per item, so another staff member can’t issue this camera again.”</li>
+<li><b>Take it back.</b> Click <b>Return item</b>. The row says <b>Available</b> again. Under <b>People</b>, find Aliya and click <b>History</b>. “Her newest loan has a return time. We can still see who borrowed it.”</li>
+<li><b>Show what is late.</b> Open <b>Reports</b>. Set the cutoff to <b>9 December 2026 at 12:00:00</b> and apply it. CAM-02 and LAP-01 appear. “PRO-01 is due exactly at noon. It becomes overdue one second later.”</li>
+</ol>
+<h2>If someone asks</h2>
+<dl><dt>Why four tables?</dt><dd>We store a student once and a camera once. Each loan links those records. Categories let us group similar items, such as all five cameras.</dd>
+<dt>What stops two staff members checking out the same item?</dt><dd>Checkout runs inside a transaction. A unique index allows only one loan for that item with an empty return time. In the simultaneous checkout test, one request succeeded and one was rejected.</dd>
+<dt>What happens if the camera is damaged?</dt><dd>Staff can mark it for maintenance. Returning it closes the loan, and the maintenance condition keeps it off the available list.</dd></dl>
+<footer><a href="../Class%20presentation.pptx">Class slides</a> · <a href="equipment-erd.svg">Database diagram</a> · <a href="../README.md">Project guide</a></footer>
+</main></body></html>

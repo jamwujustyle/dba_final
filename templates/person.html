@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+  {{ back('people', 'People') }}
+  <h1>{{ title }}</h1>
+  <form class="panel fields" method="post">
+    {{ csrf() }}
+    <label>
+      Name
+      <input name="name" value="{{ values.name|default('') }}" required maxlength="160">
+    </label>
+    <label>
+      Institutional email
+      <input type="email" name="email" value="{{ values.email|default('') }}" required maxlength="160">
+    </label>
+    {% if editing %}
+      <p>Role · {{ original.role|title }}</p>
+    {% else %}
+      <label>
+        Role
+        <select name="role">
+          <option value="student">Student</option>
+          <option value="staff" {% if values.role=='staff' %}selected{% endif %}>Staff</option>
+        </select>
+      </label>
+    {% endif %}
+    {% if not editing or original.role=="staff" %}
+      <label>
+        {{ 'New password (leave blank to keep current)' if editing else 'Password for staff accounts only' }}
+        <input type="password" name="password" autocomplete="new-password">
+      </label>
+    {% endif %}
+    <label>
+      Status
+      <select name="active">
+        <option value="1">Active</option>
+        <option value="0" {% if values.active is defined and values.active|int==0 %}selected{% endif %}>Inactive</option>
+      </select>
+    </label>
+    <button class="primary">Save person</button>
+  </form>
+{% endblock %}
